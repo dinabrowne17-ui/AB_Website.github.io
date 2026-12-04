@@ -1,0 +1,56 @@
+#adina Browne 
+
+setwd("~/Documents/GIS_Fall2026/Adina's-Website/Johnnycake_tracking")
+
+library(tidyverse)
+library(janitor)
+install.packages("writexl")
+library(writexl)
+
+read.csv("JC_Lemon.csv")
+
+
+glimpse(JC_Lemon)
+summary(JC_Lemon)
+
+Shark <- JC_Lemon %>% select(Time, Date,`Freq (kHz)`, Longitude, Latitude)
+
+glimpse(Shark)
+
+colSums(is.na(Shark))
+sapply(Shark, function(x) sum(is.character(x) & trimws(x) == "") )
+
+Shark_1 <- Shark %>% 
+  mutate(across(where(is.character), ~ na_if(trimws(.x), "")))
+
+Shark_1JC <- Shark_1 %>% 
+  filter(if_all(everything(), ~ !is.na(.x)))
+
+summarise(Shark_1JC)
+glimpse(Shark_1JC)
+
+tail(Shark_1JC, n = 5)
+
+
+JC_1 <- Shark_1JC %>%
+  filter(Date == "2026-08-28")
+
+
+
+write_csv(JC_1, "JC_1data.csv")
+
+write_xlsx(JC_1, path = "JC_1.xlsx")
+
+
+
+library(sf)
+
+
+Object_JC <- JC |>
+  group_by(OBJECTID) |>
+  summary(
+    n_obs = n(),
+    last_seen = max(timestamp, na.rm = TRUE),
+    latest_val = last(value),
+    .groups = "drop"
+  )

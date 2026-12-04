@@ -1,0 +1,35 @@
+#adina Browne 
+
+setwd("~/Documents/GIS_Fall2026/Adina's-Website/Johnnycake_tracking")
+
+library(tidyverse)
+library(dplyr)
+library(readr)
+library(janitor)
+
+
+read.csv("JC_Lemon.csv")
+
+
+glimpse(JC_Lemon)
+summary(JC_Lemon)
+
+Shark <- JC_Lemon %>% select(Time, Date,`Freq (kHz)`, Longitude, Latitude)
+
+glimpse(Shark)
+
+colSums(is.na(Shark))
+sapply(Shark, function(x) sum(is.character(x) & trimws(x) == "") )
+
+Shark_1 <- Shark %>% 
+  mutate(across(where(is.character), ~ na_if(trimws(.x), "")))
+
+Shark_1JC <- Shark_1 %>% 
+  filter(if_all(everything(), ~ !is.na(.x)))
+
+write_csv(Shark_1JC, "JC_data.csv")
+
+summarise(Shark_1JC)
+glimpse(Shark_1JC)
+
+tail(Shark_1JC, n = 5)
