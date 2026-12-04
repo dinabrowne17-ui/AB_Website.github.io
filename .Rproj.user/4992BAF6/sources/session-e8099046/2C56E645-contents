@@ -208,10 +208,4 @@ m |>
 ```
 
 ```{r}
-git init
-git branch -M main
-git add .
-git commit -m "Initial website"
-git remote add orgin https://github.com/dinabrowne17-ui/AB_Website.github.io
-git push -u origin main
 ```
