@@ -1,4 +1,4 @@
-project:
+project:output-dir: docs
   type: website
 
 website:
@@ -19,8 +19,11 @@ format:
 
 editor: visual
 
-execute:
-  echo: false
-  warning: false
-  message: false
-  
+---
+title: "JohnnyC Movement Maps"
+format:
+  html:
+    echo: false
+    warning: false
+    message: false
+---
