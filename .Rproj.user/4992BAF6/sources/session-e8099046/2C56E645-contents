@@ -5,27 +5,23 @@ title: "AB_Website.github.io"
 Welcome to my site. Here is a quick plot from R:
 
 ```
----
 
 ```{r}
 library(dplyr)
-library(leaflet)
-library(sf)
-library(tidyverse)
 library(lubridate)
+library(leaflet)
 library(leaflet.extras2)
+library(sf)
 library(shiny)
 library(yyjsonr)
-```
 
-```{r}
 #geojsonsf::geojson_sf("JohnnyC_1.geojson")
 
 
 JC <- geojsonsf::geojson_sf("JohnnyC_1.geojson")
 str(JC)          
-head(JC)        
-st_crs(JC)       
+head(JC)
+st_crs(JC)  
 st_geometry_type(JC, by_geometry = FALSE)
 plot(st_geometry(JC))
 ```
@@ -132,6 +128,7 @@ m |>
 ```
 
 ```{r}
+
 #6
 JC_time <- JC |>
   mutate(
@@ -139,7 +136,7 @@ JC_time <- JC |>
     time_30m   = floor_date(dt_local, unit = "30 minutes"),
     time_label = format(dt_local, "%I:%M:%S %p")
   )
-
+  
 #7
 leaflet(JC_time) |>
   addProviderTiles(providers$Esri.WorldImagery) |>
@@ -160,51 +157,6 @@ leaflet(JC_time) |>
       range = FALSE
     )
   )
-```
-
-```{r}
-#1
-JC_time <- JC |>
-  mutate(
-    dt_local   = ymd_hms(paste(Date, Time), tz = "America/St_Thomas"),
-    time_30m   = floor_date(dt_local, unit = "30 minutes"),
-    time_label = format(dt_local, "%I:%M:%S %p"),
-    bucket_lbl = format(time_30m, "%I:%M %p")
-  ) |>
-  arrange(time_30m, dt_local)
-
-#2
-
-buckets <- sort(unique(JC_time$time_30m))
-bucket_names <- format(buckets, "%I:%M %p")
-
-m <- leaflet() |>
-  addProviderTiles(providers$Esri.WorldImagery)
-
-for (i in seq_along(buckets)) {
-  pts_30m <- JC_time[JC_time$time_30m == buckets[i], ]
-  m <- m |>
-    addCircleMarkers(
-      data = pts_30m,
-      radius = 6,
-      color = "#ffd166",
-      fillOpacity = 0.85,
-      label = ~paste0(bucket_lbl, " — ", time_label),
-      popup = ~paste0(
-        "<b>30-Min Window:</b> ", bucket_names[i], "<br>",
-        "<b>Exact Time:</b> ", Time, "<br>",
-        "<b>Freq (kHz):</b> ", Freq__kHz_
-      ),
-      group = bucket_names[i]
-    )
-}
-
-m |>
-  addLayersControl(
-    baseGroups = bucket_names,
-    options = layersControlOptions(collapsed = FALSE)
-  )
-
 ```
 
 ```{r}
